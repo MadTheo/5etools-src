@@ -1,9 +1,10 @@
+import {RenderNames} from "./render-names.js";
 import {TableListPage} from "./tablepage.js";
 
 class NamesPage extends TableListPage {
 	constructor () {
 		super({
-			dataSource: "data/names.json",
+			dataSource: DataUtil.namez.loadJSON.bind(DataUtil.namez),
 
 			dataProps: ["name"],
 
@@ -20,7 +21,7 @@ class NamesPage extends TableListPage {
 	}
 
 	_getDisplayName (ent) {
-		return Renderer.names.getDisplayName(ent);
+		return Renderer.namez.getDisplayName(ent);
 	}
 
 	_getRenderedTable (ent) {

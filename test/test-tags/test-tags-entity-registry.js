@@ -73,7 +73,7 @@ export class TagTestUrlLookup {
 		const primaryIndex = Omnidexer.decompressIndex(await utS.UtilSearchIndex.pGetIndex({doLogging: false, noFilter: true}));
 		primaryIndex
 			.forEach(indexItem => this._addIndexItem(indexItem));
-		const secondaryIndexItem = Omnidexer.decompressIndex(await utS.UtilSearchIndex.pGetIndexAdditional(Parser.CAT_ID_ITEM, {baseIndex: primaryIndex.last().id + 1, doLogging: false}));
+		const secondaryIndexItem = Omnidexer.decompressIndex(await utS.UtilSearchIndex.pGetIndexAdditional(Parser.CAT_ID_ITEM, {baseIndex: primaryIndex.at(-1).id + 1, doLogging: false}));
 		secondaryIndexItem
 			.forEach(indexItem => this._addIndexItem(indexItem));
 
@@ -99,7 +99,11 @@ export class TagTestUrlLookup {
 
 			// Non-search-indexed entities
 			"itemProperty",
+			"itemType",
 			"citation",
+			"encounterShape",
+			"gems",
+			"artObjects",
 		]) {
 			[
 				...(await DataLoader.pCacheAndGetAllSite(prop)),
@@ -218,9 +222,7 @@ export class TagTestUrlLookup {
 	getEncodedProxy (uid, tag, prop = null) {
 		prop ||= Parser.getTagProps(tag)[0];
 		const unpacked = DataUtil.proxy.unpackUid(prop, uid, tag);
-		const hashBuilder = UrlUtil.URL_TO_HASH_BUILDER[prop];
-		if (!hashBuilder) throw new Error(`No hash builder found for prop "${prop}"!`);
-		const hash = hashBuilder(unpacked);
+		const hash = UrlUtil.getHashBuilder(prop)(unpacked);
 		return `${Renderer.tag.getPage(tag) || prop}#${hash}`.toLowerCase().trim();
 	}
 

@@ -1,10 +1,8 @@
-"use strict";
-
-class RenderNames {
+export class RenderNames {
 	static getRenderedNameTable (ent) {
 		return veT`
 		${Renderer.utils.getBorderTr()}
-		${Renderer.names.getRenderedString(ent)}
+		${Renderer.namez.getRenderedString(ent)}
 		${Renderer.utils.getPageTr(ent)}
 		${Renderer.utils.getBorderTr()}`;
 	}

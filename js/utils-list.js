@@ -1,7 +1,10 @@
 "use strict";
 
 class ListUtil {
-	static _pGetSublistEntities_getCount ({ser}) { return isNaN(ser.c) ? 1 : Number(ser.c); }
+	static _pGetSublistEntities_getCount ({ser}) {
+		const cnt = Number(ser.c);
+		return Number.isNaN(cnt) ? 1 : cnt;
+	}
 
 	static async pGetSublistEntities_fromList ({exportedSublist, dataList, page}) {
 		if (!exportedSublist?.items) return [];
@@ -497,8 +500,8 @@ class SaveManager extends BaseComponent {
 		const wrpIsReference = !this._isReferencable
 			? null
 			: veT`<label class="ve-flex-v-center ve-mr-2">
-				<div class="ve-mr-1 ve-help" title="Turning this on will make a copy of the list as it currently exists, allowing the original to be modified or deleted without affecting the copy. Leaving this off will instead keep a reference to the list, so any change to the list will be reflected in applications which make use of it.">Make Copy</div>
 				${ComponentUiUtil.getCbBool(this, "isLoadAsCopy")}
+				<div class="ve-ml-1 ve-help" title="Turning this on will make a copy of the list as it currently exists, allowing the original to be modified or deleted without affecting the copy. Leaving this off will instead keep a reference to the list, so any change to the list will be reflected in applications which make use of it.">Make Copy</div>
 			</label>`;
 
 		const btnExportAll = veT`<button class="ve-btn ve-btn-default ve-btn-xs" title="Save All Lists to File">Export All</button>`
@@ -795,7 +798,7 @@ class SaveManager extends BaseComponent {
 			save.entity.name = save.entity.name
 				.replace(/(?<prefix> \()(?<num>\d+)(?<suffix>\)\s*)$/i, (...m) => {
 					isReplaced = true;
-					return `${m.last().prefix}${Number(m.last().num) + 1}${m.last().suffix}`;
+					return `${m.at(-1).prefix}${Number(m.at(-1).num) + 1}${m.at(-1).suffix}`;
 				});
 
 			if (!isReplaced) {

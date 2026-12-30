@@ -1,4 +1,5 @@
 import {DataTesterBase} from "5etools-utils";
+import {getMissingUidLinkMessages} from "../test-tags-utils.js";
 
 /**
  * @abstract
@@ -167,20 +168,25 @@ export class EntityFileHandlerBase extends DataTesterBase {
 		});
 	}
 
+	_testReprintedAsBase ({prop, file, obj, tag}) {
+		if (!obj[prop]) return;
+
+		getMissingUidLinkMessages({
+			file,
+			refs: obj[prop],
+			prop,
+			tag,
+			tagTestUrlLookup: this._tagTestUrlLookup,
+		})
+			.forEach(msg => this._addMessage(msg));
+	}
+
 	_testReprintedAs (file, obj, tag) {
-		if (!obj.reprintedAs) return;
+		return this._testReprintedAsBase({prop: "reprintedAs", file, obj, tag});
+	}
 
-		obj.reprintedAs
-			.forEach(rep => {
-				const _tag = rep.tag ?? tag;
-				const _uid = rep.uid ?? rep;
-
-				const url = this._tagTestUrlLookup.getEncodedProxy(_uid, _tag, Parser.getTagProps(_tag)[0]);
-
-				if (this._tagTestUrlLookup.hasUrl(url)) return;
-
-				this._addMessage(`Missing reprintedAs link: ${_uid} ${url} in file ${file} (evaluates to "${url}") in "${_tag}"\n${this._tagTestUrlLookup.getLogPtSimilarUrls({url})}`);
-			});
+	_testReskinOf (file, obj, tag) {
+		return this._testReprintedAsBase({prop: "reskinOf", file, obj, tag});
 	}
 
 	_testStartingEquipment (file, obj, {propDotPath = "startingEquipment"} = {}) {

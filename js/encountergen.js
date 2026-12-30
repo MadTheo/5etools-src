@@ -1,9 +1,10 @@
+import {RenderEncounters} from "./render-encounters.js";
 import {TableListPage} from "./tablepage.js";
 
 class EncountersPage extends TableListPage {
 	constructor () {
 		super({
-			dataSource: "data/encounters.json",
+			dataSource: DataUtil.encounter.loadJSON.bind(DataUtil.encounter),
 
 			dataProps: ["encounter"],
 
@@ -26,7 +27,7 @@ class EncountersPage extends TableListPage {
 	}
 
 	_getDisplayName (ent) {
-		return Renderer.encounters.getDisplayName(ent);
+		return Renderer.encounter.getDisplayName(ent);
 	}
 
 	_getRenderedTable (ent) {

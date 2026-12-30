@@ -36,10 +36,19 @@ import {EntityFileHandlerSpell} from "./test-tags/entity-file/test-tags-entity-f
 import {EntityFileHandlerVariantrule} from "./test-tags/entity-file/test-tags-entity-file-variantrule.js";
 import {EntityFileHandlerSpellList} from "./test-tags/entity-file/test-tags-entity-file-spelllist.js";
 import {EntityFileHandlerHomeCrafts} from "./test-tags/entity-file/test-tags-entity-file-homecraft.js";
+import {EntityFileHandlerBastion} from "./test-tags/entity-file/test-tags-entity-file-bastion.js";
+import {EntityFileHandlerCharoption} from "./test-tags/entity-file/test-tags-entity-file-charoption.js";
+import {EntityFileHandlerEncounterShape} from "./test-tags/entity-file/test-tags-entity-file-encounter-shape.js";
+import {EntityFileHandlerLanguage} from "./test-tags/entity-file/test-tags-entity-file-language.js";
+import {EntityFileHandlerObject} from "./test-tags/entity-file/test-tags-entity-file-object.js";
+import {EntityFileHandlerTrapHazard} from "./test-tags/entity-file/test-tags-entity-file-trap-hazard.js";
+import {EntityFileHandlerVehicle} from "./test-tags/entity-file/test-tags-entity-file-vehicle.js";
+import {EntityFileHandlerTable} from "./test-tags/entity-file/test-tags-entity-file-table.js";
 import {PATH_DEFAULT_HOMEBREW_DIR, PATH_DEFAULT_PRERELEASE_DIR} from "./util-test.js";
 import {getInvalidCorpusHeaderUidMessage, TagTestCorpusHeaderUidMap} from "./test-tags/test-tags-utils-corpus.js";
 import {FoundryUuidCheck} from "./test-tags/test-tags-foundry-uuid.js";
 import {FoundryActivityReferenceInlineCheck} from "./test-tags/test-tags-foundry-activity-reference-inline.js";
+import {GenTablesCheck} from "./test-tags/test-tags-table-generation.js";
 
 const program = new Command()
 	.option("--log-similar", `If, when logging a missing link, a list of potentially-similar links should additionally be logged.`)
@@ -289,7 +298,7 @@ class TableDiceTest extends DataTesterBase {
 		const autoRollMode = Renderer.table.getAutoConvertedRollMode(obj, {headerRowMetas});
 		if (!autoRollMode) return;
 
-		const toRenderLabel = autoRollMode ? RollerUtil.getFullRollCol(headerRowMetas.last()[0]) : null;
+		const toRenderLabel = autoRollMode ? RollerUtil.getFullRollCol(headerRowMetas.at(-1)[0]) : null;
 		const isInfiniteResults = autoRollMode === RollerUtil.ROLL_COL_VARIABLE;
 
 		const possibleResults = new Set();
@@ -808,6 +817,10 @@ class HasFluffCheck extends DataTesterBase {
 	}
 
 	_getHashesAlt ({page, ent}) {
+		// e.g. `_subclassFluff`
+		const fluffRef = ent.fluff?.[`_${ent.__prop}Fluff`];
+		if (fluffRef) return [UrlUtil.URL_TO_HASH_BUILDER[page](fluffRef)];
+
 		if (ent.__prop === "item" && ent._variantName) return [UrlUtil.URL_TO_HASH_BUILDER[page]({name: ent._variantName, source: ent.source})];
 		return [];
 	}
@@ -970,6 +983,7 @@ async function main () {
 		new RefTagCheck(),
 		new TestCopyCheck(),
 		new HasFluffCheck(),
+		new GenTablesCheck({tagTestUrlLookup}),
 
 		new FoundryUuidCheck({tagTestUrlLookup}),
 		new FoundryActivityReferenceInlineCheck(),
@@ -995,6 +1009,14 @@ async function main () {
 		new EntityFileHandlerVariantrule(sharedParamsEntityTypeTester),
 		new EntityFileHandlerSpellList(sharedParamsEntityTypeTester),
 		new EntityFileHandlerHomeCrafts(sharedParamsEntityTypeTester),
+		new EntityFileHandlerBastion(sharedParamsEntityTypeTester),
+		new EntityFileHandlerCharoption(sharedParamsEntityTypeTester),
+		new EntityFileHandlerEncounterShape(sharedParamsEntityTypeTester),
+		new EntityFileHandlerLanguage(sharedParamsEntityTypeTester),
+		new EntityFileHandlerObject(sharedParamsEntityTypeTester),
+		new EntityFileHandlerTrapHazard(sharedParamsEntityTypeTester),
+		new EntityFileHandlerVehicle(sharedParamsEntityTypeTester),
+		new EntityFileHandlerTable(sharedParamsEntityTypeTester),
 
 		new EntityFileHandlerFoundryClass(sharedParamsEntityTypeTester),
 		new EntityFileHandlerFoundrySpells(sharedParamsEntityTypeTester),

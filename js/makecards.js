@@ -1,5 +1,3 @@
-"use strict";
-
 class MakeCards extends BaseComponent {
 	static async pInit () {
 		await Promise.all([
@@ -451,7 +449,7 @@ class MakeCards extends BaseComponent {
 			this._ct_subtitle(Renderer.monster.getTypeAlignmentPart(mon, {renderer})),
 			this._ct_rule(),
 			this._ct_property("Armor class", this._ct_htmlToText(Parser.acToFull(mon.ac))),
-			this._ct_property("Hit points", this._ct_htmlToText(Renderer.monster.getRenderedHp(mon.hp))),
+			this._ct_property(mon.hp?.isTemporary ? "Temporary hit points" : "Hit points", this._ct_htmlToText(Renderer.monster.getRenderedHp(mon.hp))),
 			...(mon.resource || []).map(res => this._ct_property(res.name, this._ct_htmlToText(Renderer.monster.getRenderedResource(res)))),
 			this._ct_property("Speed", this._ct_htmlToText(Parser.getSpeedString(mon))),
 			this._ct_rule(),
@@ -945,7 +943,7 @@ MakeCards.utils = class {
 			}
 			if (itemTypeAbv === Parser.ITM_TYP_ABV__HEAVY_ARMOR && item.strength) {
 				Renderer.item._initFullEntries(item);
-				item._fullEntries.push(`Speed reduced by 10 feet if Strength score less than ${item.strength}.`);
+				item._fullEntries.push(`Speed reduced by ${Renderer.item.getArmorSpeedPenaltyText()} if Strength score less than ${item.strength}.`);
 			}
 		} else if (item.resist) {
 			if (itemTypeAbv === Parser.ITM_TYP_ABV__POTION) {
